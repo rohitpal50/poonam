@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-dark: #140c14;
-    --card-bg: rgba(255, 255, 255, 0.06);
-    --border-glow: rgba(255, 182, 193, 0.25);
+    --bg-dark: #09070d;
+    --card-bg: rgba(18, 12, 22, 0.68);
+    --border-glow: rgba(244, 208, 111, 0.28);
     --accent: #ff758f;
     --accent-soft: #ffb3c1;
     --gold: #f4d06f;
     --text-main: #fff5f7;
-    --text-muted: #d4b8c0;
+    --text-muted: #dfd0d6;
   }
 
   *, *::before, *::after {
@@ -27,7 +27,9 @@
 
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background: radial-gradient(circle at top, #2b1224 0%, var(--bg-dark) 75%);
+    background:
+      radial-gradient(circle at 50% 18%, rgba(244, 208, 111, 0.16), transparent 46%),
+      radial-gradient(circle at top, #1d1226 0%, var(--bg-dark) 78%);
     color: var(--text-main);
     min-height: 100vh;
     display: flex;
@@ -35,6 +37,42 @@
     justify-content: center;
     padding: 20px;
     overflow-x: hidden;
+  }
+
+  .moon-sky {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .moon-layer {
+    position: absolute;
+    top: -6%;
+    left: 50%;
+    width: min(680px, 125vw);
+    height: min(680px, 125vw);
+    transform: translateX(-50%);
+    background: url('./poonam-moon.jpg') center 28% / cover no-repeat;
+    opacity: 0.42;
+    filter: saturate(1.12) contrast(1.06) drop-shadow(0 0 65px rgba(244, 208, 111, 0.28));
+    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 22%, rgba(0, 0, 0, 0.55) 50%, transparent 74%);
+    mask-image: radial-gradient(circle at 50% 42%, #000 22%, rgba(0, 0, 0, 0.55) 50%, transparent 74%);
+    animation: moonPulse 9s ease-in-out infinite alternate;
+  }
+
+  .moon-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 24%, rgba(244, 208, 111, 0.12), transparent 55%),
+      linear-gradient(180deg, rgba(9, 7, 13, 0.25) 0%, rgba(9, 7, 13, 0.72) 68%, rgba(9, 7, 13, 0.94) 100%);
+  }
+
+  @keyframes moonPulse {
+    0% { transform: translateX(-50%) scale(0.98); opacity: 0.36; }
+    100% { transform: translateX(-50%) scale(1.03); opacity: 0.48; }
   }
 
   .music-toggle {
@@ -113,12 +151,12 @@
     width: 100%;
     max-width: 440px;
     background: var(--card-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border-glow);
     border-radius: 24px;
     padding: 36px 28px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     text-align: center;
     transition: all 0.5s ease;
   }
@@ -233,7 +271,7 @@
   }
 
   .story-box {
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(0, 0, 0, 0.28);
     border-left: 3px solid var(--accent);
     padding: 18px;
     border-radius: 12px;
@@ -468,13 +506,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .floating-heart, .burst-particle, .ticket-stamp {
+    .moon-layer, .floating-heart, .burst-particle, .ticket-stamp {
       animation: none;
     }
   }
 </style>
 </head>
 <body>
+
+<div class="moon-sky" aria-hidden="true">
+  <div class="moon-layer"></div>
+  <div class="moon-vignette"></div>
+</div>
 
 <button class="music-toggle" id="musicToggle" type="button" onclick="toggleMusic()">♫ Music: Off</button>
 <audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
