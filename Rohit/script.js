@@ -223,7 +223,7 @@
   };
 
   window.copyDatePass = function copyDatePass() {
-    const text = "Date Pass CONFIRMED ❤️ Candlelight Dinner OR Long Drive — 9 Years of Us.";
+    const text = "Date Pass CONFIRMED ❤️ Candlelight Dinner OR Sunset Beach — 9 Years of Us.";
     const response = document.getElementById("dateResponse");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
