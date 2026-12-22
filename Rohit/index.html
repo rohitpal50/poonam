@@ -10,7 +10,7 @@
 <style>
   :root {
     --bg-dark: #09070d;
-    --card-bg: rgba(18, 12, 22, 0.68);
+    --card-bg: rgba(18, 12, 22, 0.46);
     --border-glow: rgba(244, 208, 111, 0.28);
     --accent: #ff758f;
     --accent-soft: #ffb3c1;
@@ -49,16 +49,16 @@
 
   .moon-layer {
     position: absolute;
-    top: -6%;
+    top: -14%;
     left: 50%;
-    width: min(680px, 125vw);
-    height: min(680px, 125vw);
+    width: min(520px, 95vw);
+    height: min(520px, 95vw);
     transform: translateX(-50%);
-    background: url('./poonam-moon.jpg') center 28% / cover no-repeat;
-    opacity: 0.42;
-    filter: saturate(1.12) contrast(1.06) drop-shadow(0 0 65px rgba(244, 208, 111, 0.28));
-    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 22%, rgba(0, 0, 0, 0.55) 50%, transparent 74%);
-    mask-image: radial-gradient(circle at 50% 42%, #000 22%, rgba(0, 0, 0, 0.55) 50%, transparent 74%);
+    background: url('./poonam-moon.jpg') center 34% / cover no-repeat;
+    opacity: 0.72;
+    filter: saturate(1.15) contrast(1.08) drop-shadow(0 0 70px rgba(244, 208, 111, 0.35));
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 32%, rgba(0, 0, 0, 0.65) 56%, transparent 76%);
+    mask-image: radial-gradient(circle at 50% 45%, #000 32%, rgba(0, 0, 0, 0.65) 56%, transparent 76%);
     animation: moonPulse 9s ease-in-out infinite alternate;
   }
 
@@ -66,13 +66,37 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 50% 24%, rgba(244, 208, 111, 0.12), transparent 55%),
-      linear-gradient(180deg, rgba(9, 7, 13, 0.25) 0%, rgba(9, 7, 13, 0.72) 68%, rgba(9, 7, 13, 0.94) 100%);
+      radial-gradient(circle at 50% 24%, rgba(244, 208, 111, 0.1), transparent 55%),
+      linear-gradient(180deg, rgba(9, 7, 13, 0.12) 0%, rgba(9, 7, 13, 0.55) 70%, rgba(9, 7, 13, 0.9) 100%);
   }
 
   @keyframes moonPulse {
-    0% { transform: translateX(-50%) scale(0.98); opacity: 0.36; }
-    100% { transform: translateX(-50%) scale(1.03); opacity: 0.48; }
+    0% { transform: translateX(-50%) scale(0.98); opacity: 0.62; }
+    100% { transform: translateX(-50%) scale(1.03); opacity: 0.8; }
+  }
+
+  @media (min-width: 900px) {
+    body {
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .moon-sky {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      flex-shrink: 0;
+    }
+
+    .moon-layer {
+      top: 0;
+      width: 210px;
+      height: 210px;
+    }
+
+    .moon-vignette {
+      display: none;
+    }
   }
 
   .music-toggle {
@@ -151,8 +175,8 @@
     width: 100%;
     max-width: 440px;
     background: var(--card-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-glow);
     border-radius: 24px;
     padding: 36px 28px;
