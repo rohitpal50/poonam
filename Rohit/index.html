@@ -202,108 +202,41 @@
     margin-bottom: 0;
   }
 
-  .ticket {
-    background: linear-gradient(135deg, rgba(244, 208, 111, 0.16), rgba(255, 117, 143, 0.16));
-    border: 1.5px dashed var(--gold);
-    border-radius: 18px;
-    padding: 24px 20px;
-    margin: 20px 0;
+  .memories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0 22px;
   }
 
-  .ticket-title {
-    font-size: 0.75rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 8px;
+  .memory-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-glow);
+    background: rgba(0, 0, 0, 0.3);
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
   }
 
-  .ticket-main {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
+  .memory-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  .memory-card:hover img {
+    transform: scale(1.06);
+  }
+
+  .memory-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4px 6px;
+    font-size: 0.7rem;
     color: var(--text-main);
-    margin-bottom: 10px;
-  }
-
-  .ticket-details {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
-</style>
-</head>
-<body>
-
-<div class="hearts-container" id="hearts"></div>
-
-<div class="container">
-
-  <!-- STEP 1: THE SINCERE APOLOGY -->
-  <div class="step active" id="step1">
-    <span class="tag">First, From My Heart</span>
-    <h1>I'm Really Sorry, My Love</h1>
-    <p>
-      Before anything else today, I want to say how truly sorry I am. You deserve my patience, my kindness, and my best self—always.
-    </p>
-    <p>
-      I hate knowing I hurt you or let you down, especially when you mean the entire world to me. Please forgive me?
-    </p>
-    <button class="btn" onclick="nextStep(2)">I Forgive You — Open Next ❤️</button>
-  </div>
-
-  <!-- STEP 2: THE DATE LOCK -->
-  <div class="step" id="step2">
-    <span class="tag">9 Years Ago Today</span>
-    <h2>Do You Remember This Date?</h2>
-    <p>
-      Enter the exact date when everything changed for us—the day I fell in love with you—to unlock what happened 9 years ago today.
-    </p>
-
-    <div class="date-inputs">
-      <input type="text" id="dd" maxlength="2" placeholder="DD" inputmode="numeric" aria-label="Day">
-      <input type="text" id="mm" maxlength="2" placeholder="MM" inputmode="numeric" aria-label="Month">
-      <input type="text" id="yyyy" class="year" maxlength="4" placeholder="YYYY" inputmode="numeric" aria-label="Year">
-    </div>
-
-    <div class="error-msg" id="errorMsg"></div>
-    <button class="btn" onclick="checkDate()">Unlock Our Memory ✨</button>
-  </div>
-
-  <!-- STEP 3: HOW I FELL FOR YOU & 9 YEARS -->
-  <div class="step" id="step3">
-    <!-- PERSONALIZE: Update dates/days below if needed -->
-    <span class="tag">23 Dec 2017 — 23 Dec 2026</span>
-    <h2>9 Exact Years of Loving You</h2>
-    <p class="gold-text">3,287 days since the best decision of my heart.</p>
-
-    <div class="story-box">
-      <p>
-        <span class="highlight">On this exact date 9 years ago,</span> I realized I wasn't just admiring you—I was completely falling in love with you.
-      </p>
-      <p>
-        I still remember the way you smiled, the feeling in my chest, and knowing right then that you were the person I wanted by my side through everything.
-      </p>
-      <p>
-        Nine years later, through every high and every mistake, falling for you is still the greatest thing that ever happened to me.
-      </p>
-    </div>
-
-    <button class="btn" onclick="nextStep(4)">One More Surprise For Tonight 🎁</button>
-  </div>
-
-  <!-- STEP 4: THE SURPRISE DATE REVEAL -->
-  <div class="step" id="step4">
-    <span class="tag">Happy 9th Anniversary</span>
-    <h2>Let Me Make It Up To You</h2>
-    <p>
-      Tonight isn't just an apology—it's a celebration of 9 years since I fell for you.
-    </p>
-
-    <!-- PERSONALIZE: Edit the date pass plan, time, and dress code -->
-    <div class="ticket">
-      <div class="ticket-title">Official Date Pass</div>
-      <div class="ticket-main">Candlelight Dinner OR Long Drive</div>
-      <div class="ticket-details">
-        <strong>When:</strong> Tonight at 9:00 PM OR any time when you have time<br>
-        <strong>Dress Code:</strong> Whatever makes you feel gorgeous<br>
-        <strong>Note:</strong> Just bring your smile—I've planned everything.
+    background:
