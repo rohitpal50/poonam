@@ -37,6 +37,28 @@
     overflow-x: hidden;
   }
 
+  .music-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 60;
+    background: rgba(20, 12, 20, 0.82);
+    color: var(--text-main);
+    border: 1px solid var(--border-glow);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .music-toggle:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+  }
+
   .hearts-container {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -57,6 +79,32 @@
     0% { transform: translateY(0) scale(0.8); opacity: 0; }
     20% { opacity: 0.35; }
     100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+  }
+
+  .burst-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 45;
+    overflow: hidden;
+  }
+
+  .burst-particle {
+    position: absolute;
+    font-size: 1.15rem;
+    opacity: 0;
+    animation: burstOut 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes burstOut {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) scale(0.6) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot));
+    }
   }
 
   .container {
@@ -279,11 +327,39 @@
   }
 
   .ticket {
+    position: relative;
     background: linear-gradient(135deg, rgba(244, 208, 111, 0.16), rgba(255, 117, 143, 0.16));
     border: 1.5px dashed var(--gold);
     border-radius: 18px;
     padding: 24px 20px;
     margin: 20px 0;
+    overflow: hidden;
+  }
+
+  .ticket-stamp {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 5px 10px;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    transform: rotate(10deg);
+    background: rgba(20, 12, 20, 0.72);
+    animation: stampPop 0.35s ease forwards;
+  }
+
+  .ticket.stamped .ticket-stamp {
+    display: inline-block;
+  }
+
+  @keyframes stampPop {
+    0% { transform: scale(2) rotate(18deg); opacity: 0; }
+    100% { transform: scale(1) rotate(10deg); opacity: 1; }
   }
 
   .ticket-title {
@@ -340,11 +416,71 @@
     color: var(--gold);
     min-height: 24px;
   }
+
+  .confirmed-box {
+    margin-top: 16px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(244, 208, 111, 0.12);
+    border: 1px solid rgba(244, 208, 111, 0.45);
+    animation: fadeIn 0.45s ease forwards;
+  }
+
+  .confirmed-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .confirmed-sub {
+    font-size: 0.84rem;
+    color: var(--accent-soft);
+    margin-bottom: 10px;
+  }
+
+  .confirmed-note {
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 0.92rem;
+    color: var(--text-main);
+    margin-bottom: 14px;
+  }
+
+  .confirmed-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-mini {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating-heart, .burst-particle, .ticket-stamp {
+      animation: none;
+    }
+  }
 </style>
 </head>
 <body>
 
+<button class="music-toggle" id="musicToggle" type="button" onclick="toggleMusic()">♫ Music: Off</button>
+<audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
+
 <div class="hearts-container" id="hearts"></div>
+<div class="burst-layer" id="burstLayer"></div>
 
 <div class="container">
 
@@ -423,7 +559,8 @@
       Tonight isn't just an apology—it's a celebration of 9 years since I fell for you.
     </p>
 
-    <div class="ticket">
+    <div class="ticket" id="dateTicket">
+      <span class="ticket-stamp">CONFIRMED</span>
       <div class="ticket-title">Official Date Pass</div>
       <div class="ticket-main">Candlelight Dinner OR Long Drive</div>
       <div class="ticket-details">
@@ -439,6 +576,18 @@
     </div>
 
     <div class="response-msg" id="dateResponse"></div>
+
+    <div class="confirmed-box" id="confirmedBox" hidden>
+      <div class="confirmed-badge">CONFIRMED · 9 YEARS</div>
+      <div class="confirmed-sub" id="confirmedTime"></div>
+      <div class="confirmed-note">
+        <strong>My Promise:</strong> No rushing, no phones, just my full attention—and I'll keep choosing you every single year.
+      </div>
+      <div class="confirmed-actions">
+        <button class="btn btn-mini" type="button" onclick="copyDatePass()">Copy Pass Text</button>
+        <button class="btn btn-mini btn-ghost" type="button" onclick="nextStep(1)">Replay</button>
+      </div>
+    </div>
   </div>
 
 </div>
