@@ -4,6 +4,9 @@
   const TARGET_YEAR = "2017";
 
   let noAttempts = 0;
+  let musicUnlocked = false;
+  let audioCtx = null;
+  let chimeTimer = null;
 
   const NO_DODGE_LINES = [
     "Nice try — No isn't allowed 😉",
@@ -21,6 +24,147 @@
     "Nice try—9 years of memories overruled that button.",
     "Okay, fine... I'll just turn this into a Yes for you."
   ];
+
+  function updateMusicButton(playing) {
+    const btn = document.getElementById("musicToggle");
+    if (!btn) return;
+    btn.textContent = playing ? "♫ Music: On" : "♫ Music: Off";
+  }
+
+  function startFallbackChime() {
+    if (chimeTimer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+    let i = 0;
+
+    const playNote = () => {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = notes[i % notes.length];
+      i += 1;
+
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.3);
+    };
+
+    playNote();
+    chimeTimer = setInterval(playNote, 1100);
+    updateMusicButton(true);
+  }
+
+  function stopFallbackChime() {
+    if (chimeTimer) {
+      clearInterval(chimeTimer);
+      chimeTimer = null;
+    }
+    if (audioCtx && audioCtx.state === "running") {
+      audioCtx.suspend();
+    }
+    updateMusicButton(false);
+  }
+
+  function startBackgroundMusic() {
+    const audio = document.getElementById("bgMusic");
+    if (!audio) {
+      startFallbackChime();
+      return;
+    }
+
+    audio.volume = 0.35;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          musicUnlocked = true;
+          updateMusicButton(true);
+        })
+        .catch(() => {
+          startFallbackChime();
+        });
+    }
+  }
+
+  window.toggleMusic = function toggleMusic() {
+    const audio = document.getElementById("bgMusic");
+    if (audio && !audio.paused) {
+      audio.pause();
+      musicUnlocked = false;
+      updateMusicButton(false);
+      return;
+    }
+    if (chimeTimer) {
+      stopFallbackChime();
+      return;
+    }
+    startBackgroundMusic();
+  };
+
+  function setupMusicLifecycle() {
+    const audio = document.getElementById("bgMusic");
+    if (audio) {
+      audio.addEventListener("error", () => {
+        if (musicUnlocked || chimeTimer) startFallbackChime();
+      });
+    }
+
+    const unlockOnce = () => {
+      if (!musicUnlocked && !chimeTimer) {
+        startBackgroundMusic();
+      }
+    };
+
+    document.addEventListener("pointerdown", unlockOnce, { once: true, passive: true });
+    document.addEventListener("keydown", unlockOnce, { once: true });
+
+    window.addEventListener("pagehide", () => {
+      if (audio) audio.pause();
+      stopFallbackChime();
+    });
+  }
+
+  function triggerCelebrationBurst() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.getElementById("burstLayer");
+    if (!layer) return;
+
+    const glyphs = ["❤️", "✨", "💖", "🥂", "♥"];
+    const count = 26;
+
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("span");
+      el.className = "burst-particle";
+      el.textContent = glyphs[i % glyphs.length];
+
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const dist = 90 + Math.random() * 190;
+      const tx = `${Math.cos(angle) * dist}px`;
+      const ty = `${Math.sin(angle) * dist - 40}px`;
+      const rot = `${(Math.random() - 0.5) * 140}deg`;
+
+      el.style.left = "50%";
+      el.style.top = "52%";
+      el.style.setProperty("--tx", tx);
+      el.style.setProperty("--ty", ty);
+      el.style.setProperty("--rot", rot);
+
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  }
 
   window.nextStep = function nextStep(stepNumber) {
     const steps = document.querySelectorAll(".step");
@@ -63,9 +207,30 @@
   window.acceptDate = function acceptDate() {
     const row = document.getElementById("choiceRow");
     const response = document.getElementById("dateResponse");
+    const box = document.getElementById("confirmedBox");
+    const timeEl = document.getElementById("confirmedTime");
+    const ticket = document.getElementById("dateTicket");
+
     if (row) row.style.display = "none";
-    if (response) {
-      response.textContent = "Date locked in ✨ Check your texts—I'm picking you up.";
+    if (response) response.textContent = "";
+    if (ticket) ticket.classList.add("stamped");
+    if (timeEl) {
+      timeEl.textContent = "Locked in on " + new Date().toLocaleString();
+    }
+    if (box) box.hidden = false;
+
+    triggerCelebrationBurst();
+  };
+
+  window.copyDatePass = function copyDatePass() {
+    const text = "Date Pass CONFIRMED ❤️ Candlelight Dinner OR Long Drive — 9 Years of Us.";
+    const response = document.getElementById("dateResponse");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (response) response.textContent = "Copied—paste it in our chat ✨";
+      });
+    } else if (response) {
+      response.textContent = text;
     }
   };
 
@@ -193,6 +358,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    setupMusicLifecycle();
     setupDateInputs();
     spawnHearts();
     setupNoButtonTwist();
